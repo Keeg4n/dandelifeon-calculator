@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Калькулятор маны одуванчика</title>
+  <meta name="description" content="Расставь клеточные блоки вокруг Жизнеодуванчика и сразу увидишь, сколько маны он даст за раз и в час.">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>Калькулятор маны одуванчика</h1>
+    <p>Botania для Minecraft 1.7.10. Поставь клетки, посчитается сразу.</p>
+  </header>
+  <main>
+    <section class="board" aria-label="Поле одуванчика">
+      <div class="tools" role="group" aria-label="Чем рисовать">
+        <button type="button" data-tool="cell" aria-pressed="true"><i class="chip cell"></i>Клетка</button>
+        <button type="button" data-tool="wall" aria-pressed="false"><i class="chip wall"></i>Стенка</button>
+        <label>Симметрия
+          <select id="symmetry">
+            <option value="none">нет</option>
+            <option value="turn">поворот на 180°</option>
+            <option value="leftRight">влево-вправо</option>
+            <option value="upDown">вверх-вниз</option>
+          </select>
+        </label>
+        <button type="button" id="trim">Убрать лишние стенки</button>
+        <button type="button" id="clear">Очистить</button>
+      </div>
+      <div id="field"></div>
+      <div class="player">
+        <button type="button" id="play">Проиграть</button>
+        <input type="range" id="frame" min="0" max="0" value="0" aria-label="Шаг">
+        <output id="frameLabel">Старт</output>
+      </div>
+      <p class="legend"><span><i class="chip flower"></i>одуванчик</span> <span><i class="chip eaten"></i>зона 3x3, где он ест клетки</span> <span><i class="chip cell"></i>клетка</span> <span><i class="chip wall"></i>стенка, любой сплошной блок</span></p>
+    </section>
+
+    <section class="result" aria-live="polite">
+      <p id="verdict"></p>
+      <dl>
+        <div class="big"><dt>За раз</dt><dd id="mana"></dd></div>
+        <div class="big"><dt>В час</dt><dd id="hour"></dd></div>
+        <div><dt>Шагов до маны</dt><dd id="steps"></dd></div>
+        <div><dt>Цикл с расстановкой</dt><dd id="cycle"></dd></div>
+        <div><dt>Клеток на старт</dt><dd id="start"></dd></div>
+        <div><dt>Клеток в час</dt><dd id="cells"></dd></div>
+        <div><dt>Клетки занимают</dt><dd id="size"></dd></div>
+        <div><dt>Нужно стенок</dt><dd id="walls"></dd></div>
+      </dl>
+      <fieldset>
+        <legend>Условия</legend>
+        <label>Раннункарпусов на цветок <input type="number" id="placers" min="1" max="20" value="1"></label>
+        <label>Запас времени, секунд <input type="number" id="spare" min="0" max="600" step="0.5" value="1"></label>
+        <label>Одуванчиков <input type="number" id="flowers" min="1" max="999" value="1"></label>
+        <label class="check"><input type="checkbox" id="soil"> Стоит на семенах разрастания (вдвое быстрее)</label>
+      </fieldset>
+      <button type="button" id="share">Скопировать ссылку на узор</button>
+    </section>
+  </main>
+
+  <section class="ready">
+    <h2>Готовые узоры</h2>
+    <p>Стенки держат узор в маленькой коробке. Чем меньше коробка, тем больше цветков влезет в чанк.</p>
+    <div id="patterns"></div>
+  </section>
+
+  <section class="rules">
+    <h2>Как считается</h2>
+    <ul>
+      <li>Одуванчик работает под сигналом редстоуна и раз в полсекунды делает шаг игры "Жизнь" на поле 25x25.</li>
+      <li>Живая клетка выживает с 2 или 3 соседями. В пустом месте клетка появляется, если соседей ровно 3.</li>
+      <li>Клетка, которая появилась в зоне 3x3 вокруг цветка, съедается: 150 маны за каждый её шаг жизни. На первом шаге маны нет.</li>
+      <li>После этого поле очищается целиком. За один раз цветок вмещает не больше 50 000 маны.</li>
+      <li>Клетка живёт до 60 шагов.</li>
+      <li>Клетки расставляет Раннункарпус, по 2 в секунду, пока сигнал выключен.</li>
+      <li>Два одуванчика на одной высоте ближе 25 блоков портят друг другу клетки. Подними соседний хотя бы на 1 блок.</li>
+      <li>В час считается так, будто ману из цветка сразу забирают и сигнал включается, только когда встали все клетки.</li>
+    </ul>
+  </section>
+  <script src="engine.js"></script>
+  <script src="patterns.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
